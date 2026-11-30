@@ -1,0 +1,6 @@
+".\Objects\main.obj",
+".\Objects\Timer0.obj",
+".\Objects\key.obj",
+".\Objects\Delay.obj" 
+TO ".\Objects\7-2 project" 
+PRINT(".\Listings\7-2 project.m51") RAMSIZE(256) 
