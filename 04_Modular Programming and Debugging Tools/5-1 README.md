@@ -1,19 +1,98 @@
-### 5-1 模块化编程
-##知识预备
-1.模块化编程
-<img width="1900" height="1010" alt="image" src="https://github.com/user-attachments/assets/1c32121b-ba7c-479f-9455-f5f46223872a" />
-2.模块化编程注意事项
-<img width="1796" height="932" alt="image" src="https://github.com/user-attachments/assets/dcabe904-79be-40e0-8a5b-8dec44d3f4df" />
-3.c预编译
-<img width="1950" height="1064" alt="image" src="https://github.com/user-attachments/assets/02c5a224-3da0-427f-adb8-88702ee3b6f0" />
-4.模块化编程框图
-<img width="1898" height="1056" alt="image" src="https://github.com/user-attachments/assets/8c4d9823-44d6-4d1f-97e4-53eb83b18cee" />
-## bug修复
--显示void main（）有错
-代码开头出错要考虑是头文件结尾没有加分号
-```c
-#ifndef __Nixie_H__
-#define __Nixie_H__
-void Nixie(unsigned char Location,Number);//注意分号结尾
-#endif __Nixie_H__
-```
+# 5-1 模块化编程
+
+## 模块化编程是什么？
+
+把程序按职责拆开，让每部分提供清楚的接口。例如：
+
+| 文件 | 职责 |
+| --- | --- |
+| main.c | 安排程序流程，决定显示什么 |
+| Delay.c、Delay.h | 提供延时功能 |
+| Nixie.c、Nixie.h | 提供数码管位置和数字显示功能 |
+| LCD1602.c、LCD1602.h | 提供液晶初始化及字符、数字显示 |
+
+调用者可以写 Nixie(1, 5)，不必每次重新写选位和段码。以后更改显示接线，优先修改显示模块；调用接口保持一致时，主程序可以少改。
+
+模块化不仅是“拆成很多文件”，还要让功能职责清楚。按键扫描只返回编号，由主程序决定控制灯还是显示屏，可以减少模块对彼此内部实现的依赖，即降低耦合。
+
+<img width="1900" height="1010" alt="模块化编程课件" src="https://github.com/user-attachments/assets/1c32121b-ba7c-479f-9455-f5f46223872a" />
+
+## 声明、定义与调用
+
+~~~c
+/* Nixie.h：声明，说明调用方式 */
+#ifndef NIXIE_H
+#define NIXIE_H
+
+void Nixie(unsigned char Location, unsigned char Number);
+
+#endif
+~~~
+
+~~~c
+/* Nixie.c：定义，写具体实现 */
+#include "Nixie.h"
+
+void Nixie(unsigned char Location, unsigned char Number)
+{
+    /* 选位并输出段码 */
+}
+~~~
+
+~~~c
+/* main.c：调用 */
+#include "Nixie.h"
+
+void main(void)
+{
+    Nixie(1, 5);
+    while (1)
+    {
+    }
+}
+~~~
+
+这些片段解释文件职责，并非可独立运行的完整工程。
+
+- 函数声明末尾要有英文分号；函数定义后接函数体。
+- 每个参数都明确标注类型，声明与定义一致。
+- #endif 后不直接跟宏名；需要说明时写为注释。
+- 不要通过 include 某个 .c 文件代替工程管理，否则可能重复定义。
+- 同一个函数的实现通常只保留一份，并把对应 .c 加入构建。
+
+<img width="1796" height="932" alt="模块化编程注意事项课件" src="https://github.com/user-attachments/assets/dcabe904-79be-40e0-8a5b-8dec44d3f4df" />
+
+## 预处理与头文件保护
+
+include 在预处理阶段引入头文件内容，并不等于在运行时“跳进那个文件”。头文件保护宏防止同一个头文件在一次编译中被重复展开。
+
+各 .c 文件分别编译，随后链接成程序。头文件可让调用者知道函数的类型；链接时还需要找到相应函数实现，两者不能相互替代。
+
+<img width="1950" height="1064" alt="C 预处理课件" src="https://github.com/user-attachments/assets/02c5a224-3da0-427f-adb8-88702ee3b6f0" />
+
+<img width="1898" height="1056" alt="模块化编程框图" src="https://github.com/user-attachments/assets/8c4d9823-44d6-4d1f-97e4-53eb83b18cee" />
+
+## 原笔记中的 Bug：main 附近报错，根因在头文件
+
+原记录提醒：看到 void main 或函数开头报错，不一定要修改 main。若头文件中的函数声明缺少分号，编译器可能把之后的内容继续当成同一个声明，产生连锁错误。
+
+原笔记的示例还省略了第二参数类型，并在 #endif 后直接写宏名；本页已改为上述完整写法。修复后要保存并重新构建，查看最前面的错误是否消失，不能只靠编辑器没有标红判断正确。
+
+## 问过的另一个概念：PLC 是什么？
+
+PLC 是可编程逻辑控制器，是用于工业控制的设备；模块化编程是组织代码的方法，两者不是同一类概念。
+
+| 对比 | 单片机学习板 | PLC |
+| --- | --- | --- |
+| 典型用途 | 学习输入输出、电子产品控制 | 机器设备、生产线控制 |
+| 编程形式 | 本仓库使用 C51 | 常见梯形图、结构化文本等 |
+| 外部连接 | 常需自行配接口和驱动 | 通常提供适合工业信号的接口 |
+| 共同点 | 都可以读取输入、执行逻辑、控制输出 | 同左 |
+
+PLC 与单片机引脚都不能笼统理解成能直接带动任意大功率负载，通常还需驱动器、接触器等电路。这里是概念学习，本仓库没有 PLC 实做项目。
+
+## 材料状态
+
+保留[5-1 project.uvproj](./5-1%20project.uvproj) 作为历史工程配置。当前目录没有完整归档该课配套模块源码，不将“存在工程配置”当作可直接构建的证明；后续可补齐或对照 5-2 的完整模块学习。
+
+[返回本章导航](./README.md) · [下一课：LCD1602](./5-2%20README.md)
